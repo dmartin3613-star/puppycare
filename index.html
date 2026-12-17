@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf6ef">
+<title>PuppyCare</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#faf6ef; --surface:#ffffff; --surface2:#f3ece0; --ink:#2b2118; --muted:#7a6a5a; --line:#e6dccb;
+  --accent:#c2562b; --accent-ink:#ffffff; --good:#3f7a52; --good-bg:#e4f1e8; --warn:#a8650c; --warn-bg:#fbefd5; --bad:#b3261e; --bad-bg:#fbe3e0;
+  --r:14px; --shadow:0 1px 2px rgba(60,40,20,.06),0 4px 14px rgba(60,40,20,.06);
+  font-family: ui-rounded, "Avenir Next", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom));font-size:16px;line-height:1.4}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(12px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+header h1{margin:0;font-size:20px;letter-spacing:-.01em}
+header .age{font-size:13px;color:var(--muted)}
+main{max-width:620px;margin:0 auto;padding:14px 14px 24px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:700}
+.row{display:flex;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.big{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.sub{color:var(--muted);font-size:13px}
+.pill{display:inline-block;padding:3px 9px;border-radius:10px;font-size:12px;font-weight:700}
+.pill.good{background:var(--good-bg);color:var(--good)} .pill.warn{background:var(--warn-bg);color:var(--warn)} .pill.bad{background:var(--bad-bg);color:var(--bad)} .pill.plain{background:var(--surface2);color:var(--muted)}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:12px;padding:12px 10px;font-weight:650;min-height:48px;cursor:pointer;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button:active{transform:scale(.98)}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+button.good{background:var(--good-bg);border-color:#c3dfcc;color:var(--good)}
+button.warn{background:var(--warn-bg);border-color:#efd9a8;color:var(--warn)}
+button.bad{background:var(--bad-bg);border-color:#f1c2bd;color:var(--bad)}
+button.small{min-height:36px;padding:6px 10px;font-size:13px;border-radius:10px}
+button.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #e9b49f;outline-offset:1px}
+input,select,textarea{font:inherit;width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-height:44px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:8px 0 3px}
+.alert{border-radius:12px;padding:12px;margin-bottom:12px;font-size:14px}
+.alert.bad{background:var(--bad-bg);color:var(--bad);border:1px solid #f1c2bd}
+.alert.warn{background:var(--warn-bg);color:var(--warn);border:1px solid #efd9a8}
+.alert.good{background:var(--good-bg);color:var(--good);border:1px solid #c3dfcc}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.list li:last-child{border-bottom:0}
+.list .grow{flex:1;min-width:0}
+.list .t{font-weight:650}
+.dayhead{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:16px 4px 6px}
+.dot{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}
+.dot.potty{background:var(--good-bg);color:var(--good)} .dot.accident{background:var(--bad-bg);color:var(--bad)} .dot.meal{background:var(--warn-bg);color:var(--warn)} .dot.nutrical{background:#efe5f7;color:#6b3fa0} .dot.sleep{background:#e3ecf7;color:#2f5f9a} .dot.alone{background:var(--surface2);color:var(--ink)} .dot.note{background:var(--surface2);color:var(--muted)}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--surface);border-top:1px solid var(--line);display:flex;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav button{flex:1;border:0;background:transparent;border-radius:10px;min-height:52px;font-size:12px;color:var(--muted);flex-direction:column;gap:2px;padding:6px 2px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-current="page"]{color:var(--accent);background:#fbece5}
+.timer{font-size:54px;font-weight:700;text-align:center;letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin:6px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line)}
+.check:last-child{border-bottom:0}
+.check input{width:22px;height:22px;min-height:0;margin-top:1px;flex:none}
+.check.done span{text-decoration:line-through;color:var(--muted)}
+.empty{color:var(--muted);text-align:center;padding:18px 8px;font-size:14px}
+.sparkline{width:100%;height:70px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));background:var(--ink);color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
+.toast button{background:transparent;border:0;color:#ffd7c6;min-height:0;padding:0;font-weight:700}
+@media (prefers-reduced-motion:no-preference){ .card{transition:box-shadow .15s} }
+</style>
+</head>
+<body>
+<header><h1 id="hname">PuppyCare</h1><span class="age" id="hage"></span></header>
+<main id="app" aria-live="polite"></main>
+<nav id="nav" aria-label="Main"></nav>
+
+<script>
+(function(){
+'use strict';
+const KEY='puppycare.v1';
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const DAY=864e5, MIN=6e4;
+
+const defaults=()=>({
+  settings:{name:'Bentley',born:'2026-09-05',meals:['07:00','11:30','15:30','19:00'],pottyGoalMin:90,vetName:'Laurel Veterinary Clinic',vetPhone:'',breederName:'Terri (Penrose Petite Paws)',breederPhone:'719-371-3712',er:''},
+  log:[], alone:[], weights:[{id:uid(),t:new Date('2026-12-01T12:00:00').getTime(),lbs:4,note:'At 12 weeks, per breeder'}],
+  vet:[
+    {id:uid(),title:'First visit at Laurel Veterinary Clinic',date:'',done:false},
+    {id:uid(),title:'16 week booster',date:'2026-12-26',done:false},
+    {id:uid(),title:'Rabies vaccine (about 6 months)',date:'2027-03-05',done:false}
+  ],
+  meds:[],
+  shopping:[
+    ['2 beds','ordered'],['2 pop up playpens (arrive Sun)','ordered'],['Double bowl feeder','ordered'],['100 count pee pads','ordered'],['Water bowl','ordered'],['Collar','ordered'],['Leash','ordered'],
+    ['Crate with divider (about 24 inch)','missing'],['Enzymatic cleaner','missing'],['Soft training treats','missing'],['Chews and a stuffable toy','missing'],['Harness (small)','missing'],['Car carrier or booster seat','missing'],['Poop bags','missing'],['Small winter coat and paw balm','missing'],['Brush, comb, nail clippers','missing']
+  ].map(([text,status])=>({id:uid(),text,status})),
+  pickup:[
+    'Check weather and roads Saturday night',
+    'Leave Longmont by about 7:30 am',
+    'Text Terri at 719-371-3712 on arrival (gate is locked)',
+    'Collect: vaccine folder, goodie bag, food, blanket, toys, Nutrical tube',
+    'Confirm contract changes and sign',
+    'Warm car, carrier secured, a stop for potty and a small meal',
+    'At home: straight to the pad, then explore one room'
+  ].map(text=>({id:uid(),text,done:false})),
+  training:['Name recognition','Sit','Down','Come','Leave it','Wait at door','Crate calm','Handling: paws, ears, mouth','Walks on leash (after 16 week booster)'].map(text=>({id:uid(),text,done:false})),
+  timerStart:null, sleepRef:null
+});
+
+let S;
+try{ S=JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; }
+if(!S||!S.settings){ S=defaults(); }
+else { const d=defaults(); for(const k in d){ if(!(k in S)) S[k]=d[k]; } S.settings=Object.assign(d.settings,S.settings); }
+const save=()=>{ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} };
+save();
+
+let tab='today', pending=null, toastTimer=null, undoStack=[];
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- time helpers
+const now=()=>Date.now();
+const pad2=n=>String(n).padStart(2,'0');
+const fmtTime=t=>{const d=new Date(t);let h=d.getHours(),m=d.getMinutes();const ap=h>=12?'pm':'am';h=h%12||12;return h+':'+pad2(m)+' '+ap;};
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());};
+const dayLabel=t=>{const k=dayKey(t);if(k===dayKey(now()))return 'Today';if(k===dayKey(now()-DAY))return 'Yesterday';return new Date(t).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'});};
+const dur=ms=>{const m=Math.max(0,Math.round(ms/MIN));if(m<1)return 'just now';if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h+' hr'+(r?' '+r+' min':'');};
+const ago=t=>t?dur(now()-t)+(now()-t<MIN?'':' ago'):'none yet';
+const toLocalInput=t=>{const d=new Date(t);return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+'T'+pad2(d.getHours())+':'+pad2(d.getMinutes());};
+const fmtDate=s=>{if(!s)return 'Date not set';const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});};
+const daysUntil=s=>{if(!s)return null;const [y,m,d]=s.split('-').map(Number);const t=new Date(y,m-1,d).getTime();const today=new Date();const t0=new Date(today.getFullYear(),today.getMonth(),today.getDate()).getTime();return Math.round((t-t0)/DAY);};
+function ageText(){const [y,m,d]=S.settings.born.split('-').map(Number);const days=Math.floor((now()-new Date(y,m-1,d).getTime())/DAY);const w=Math.floor(days/7);return w+' weeks, '+(days%7)+' days old';}
+function ageMonths(){const [y,m,d]=S.settings.born.split('-').map(Number);return (now()-new Date(y,m-1,d).getTime())/DAY/30.44;}
+
+// ---------- data helpers
+const last=(pred)=>{let best=null;S.log.forEach(e=>{if(pred(e)&&(!best||e.t>best.t))best=e;});return best;};
+const typeLabel={potty:'Potty',accident:'Accident',meal:'Meal',nutrical:'Nutrical',sleep:'Sleep',alone:'Alone',note:'Note'};
+const typeShort={potty:'P',accident:'!',meal:'M',nutrical:'N',sleep:'Zz',alone:'A',note:'i'};
+function describe(e){
+  if(e.type==='potty')return e.sub==='outside'?'Potty outside':e.sub==='pad'?'Potty on pad':'Potty';
+  if(e.type==='accident')return 'Accident'+(e.sub?' ('+e.sub+')':'');
+  if(e.type==='meal')return 'Meal'+(e.amount?' ('+e.amount+')':'');
+  if(e.type==='nutrical')return 'Nutrical given';
+  if(e.type==='sleep')return e.sub==='start'?'Went to sleep':'Woke up';
+  if(e.type==='alone')return 'Alone practice'+(e.amount?' ('+e.amount+')':'');
+  return 'Note';
+}
+function addLog(type,sub,opts){
+  opts=opts||{};
+  const e={id:uid(),type,sub:sub||'',t:opts.t||now(),amount:opts.amount||'',note:opts.note||''};
+  S.log.push(e); save(); toast(describe(e)+' logged at '+fmtTime(e.t),()=>{S.log=S.log.filter(x=>x.id!==e.id);save();render();});
+  return e;
+}
+function isSleeping(){const s=last(e=>e.type==='sleep');return !!s&&s.sub==='start';}
+function nextMeal(){
+  const t0=new Date();
+  const times=S.settings.meals.slice().sort();
+  for(const hhmm of times){const [h,m]=hhmm.split(':').map(Number);const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate(),h,m);if(d.getTime()>now())return {t:d.getTime(),hhmm};}
+  const [h,m]=times[0].split(':').map(Number);const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+1,h,m);return {t:d.getTime(),hhmm:times[0]};
+}
+
+// ---------- toast
+function toast(msg,undo){
+  document.querySelectorAll('.toast').forEach(x=>x.remove());clearTimeout(toastTimer);
+  const el=document.createElement('div');el.className='toast';el.setAttribute('role','status');
+  el.innerHTML='<span>'+esc(msg)+'</span>'+(undo?'<button data-act="toast-undo">Undo</button>':'');
+  document.body.appendChild(el);
+  if(undo)el.querySelector('button').onclick=()=>{undo();el.remove();};
+  toastTimer=setTimeout(()=>el.remove(),6000);
+}
+
+// ---------- views
+const ICON={
+  today:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+  log:'<svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h9"/></svg>',
+  alone:'<svg viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.500 4a6.500 6.500 0 0 0 10.500 10.500z"/></svg>',
+  health:'<svg viewBox="0 0 24 24"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.500-7 10-7 10z"/></svg>',
+  setup:'<svg viewBox="0 0 24 24"><path d="M5 12l4 4L19 7"/></svg>'
+};
+const TABS=[['today','Today'],['log','Log'],['alone','Alone'],['health','Health'],['setup','Setup']];
+
+function viewToday(){
+  const nm=nextMeal(), lp=last(e=>e.type==='potty'||e.type==='accident'), lpOk=last(e=>e.type==='potty');
+  const lm=last(e=>e.type==='meal'), sleeping=isSleeping();
+  const goal=S.settings.pottyGoalMin*MIN;
+  const sincePotty=lp?now()-lp.t:null;
+  const h=new Date().getHours();
+  const night=h>=21||h<6;
+  const sinceMeal=lm?now()-lm.t:null;
+  let alerts='';
+  if(sinceMeal!==null&&sinceMeal>4*60*MIN&&!night&&!sleeping){
+    alerts+='<div class="alert bad"><b>'+dur(sinceMeal)+' since his last meal.</b> Toy puppies can get low blood sugar. Offer a small meal now. If he is weak, wobbly or unusually sleepy, put Nutrical on his gums and call the vet.</div>';
+  } else if(sinceMeal===null&&!night){
+    alerts+='<div class="alert warn">No meal logged yet. Tap Meal after he eats so the timers work.</div>';
+  }
+  const t0=dayKey(now());
+  const today=S.log.filter(e=>dayKey(e.t)===t0);
+  const cnt=f=>today.filter(f).length;
+  const pottyCls=sincePotty===null?'plain':sleeping?'plain':(sincePotty>goal*1.15?'bad':sincePotty>goal*.8?'warn':'good');
+  const pottyMsg=sincePotty===null?'No potty logged yet':sleeping?'Sleeping. Out when he wakes.':(sincePotty>goal?'Overdue. Take him out now.':sincePotty>goal*.8?'Due soon':'On track');
+  return `
+  ${alerts}
+  <div class="grid2" style="margin-bottom:12px">
+    <div class="card" style="margin:0"><h2>Next meal</h2><div class="big">${fmtTime(nm.t)}</div><div class="sub">in ${dur(nm.t-now())}</div></div>
+    <div class="card" style="margin:0"><h2>Last potty</h2><div class="big">${sincePotty===null?'None':dur(sincePotty)}</div><div class="sub"><span class="pill ${pottyCls}">${esc(pottyMsg)}</span></div></div>
+  </div>
+  <div class="card">
+    <h2>One tap log</h2>
+    <div class="grid2">
+      <button class="good" data-act="q-potty-outside">Potty outside</button>
+      <button class="good" data-act="q-potty-pad">Potty on pad</button>
+      <button class="bad" data-act="q-accident">Accident</button>
+      <button class="warn" data-act="q-meal">Meal</button>
+      <button data-act="q-nutrical">Nutrical</button>
+      <button data-act="${sleeping?'q-wake':'q-sleep'}">${sleeping?'Woke up':'Nap or sleep'}</button>
+    </div>
+    <div class="sub" style="margin-top:10px">${sleeping?'Sleeping since '+fmtTime(last(e=>e.type==='sleep').t)+'. ':''}Last meal: ${lm?ago(lm.t):'none yet'}. Last Nutrical: ${ago((last(e=>e.type==='nutrical')||{}).t)}.</div>
+  </div>
+  <div class="card">
+    <h2>Today so far</h2>
+    <div class="grid3">
+      <div><div class="big">${cnt(e=>e.type==='potty'&&e.sub==='outside')}</div><div class="sub">outside</div></div>
+      <div><div class="big">${cnt(e=>e.type==='potty'&&e.sub!=='outside')}</div><div class="sub">on pad</div></div>
+      <div><div class="big" style="color:${cnt(e=>e.type==='accident')?'var(--bad)':'inherit'}">${cnt(e=>e.type==='accident')}</div><div class="sub">accidents</div></div>
+      <div><div class="big">${cnt(e=>e.type==='meal')}</div><div class="sub">of ${S.settings.meals.length} meals</div></div>
+      <div><div class="big">${cnt(e=>e.type==='alone')}</div><div class="sub">alone sessions</div></div>
+      <div><div class="big">${cnt(e=>e.type==='nutrical')}</div><div class="sub">Nutrical</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Routine</h2>
+    <p class="sub" style="margin:0 0 6px">Meals: ${S.settings.meals.map(m=>{const[hh,mm]=m.split(':').map(Number);return fmtTime(new Date(2000,0,1,hh,mm).getTime());}).join(', ')}. After every meal, nap or play, go to the same spot, say the cue, and reward right away.</p>
+    <button class="small" data-act="edit-settings">Change times and goal</button>
+  </div>`;
+}
+
+function viewLog(){
+  const sorted=S.log.slice().sort((a,b)=>b.t-a.t);
+  let html=`
+  <div class="card">
+    <h2>Add an entry</h2>
+    <form id="logform">
+      <div class="grid2">
+        <div><label for="lt">Type</label><select id="lt" name="type">
+          <option value="potty:outside">Potty outside</option><option value="potty:pad">Potty on pad</option><option value="accident:">Accident</option><option value="meal:">Meal</option><option value="nutrical:">Nutrical</option><option value="sleep:start">Went to sleep</option><option value="sleep:wake">Woke up</option><option value="alone:">Alone practice</option><option value="note:">Note</option></select></div>
+        <div><label for="lw">When</label><input id="lw" name="when" type="datetime-local" value="${toLocalInput(now())}"></div>
+      </div>
+      <div class="grid2">
+        <div><label for="la">Amount (optional)</label><input id="la" name="amount" placeholder="e.g. 1/4 cup"></div>
+        <div><label for="ln">Note (optional)</label><input id="ln" name="note" placeholder="Any detail"></div>
+      </div>
+      <button class="primary" style="width:100%;margin-top:12px" type="submit">Add entry</button>
+    </form>
+  </div>`;
+  if(!sorted.length){ html+='<div class="card empty">Nothing logged yet. Use the buttons on the Today tab or the form above.</div>'; return html; }
+  let cur='';
+  sorted.forEach(e=>{
+    const dk=dayKey(e.t);
+    if(dk!==cur){ if(cur)html+='</ul></div>'; cur=dk; html+=`<div class="dayhead">${esc(dayLabel(e.t))}</div><div class="card" style="padding:4px 14px"><ul class="list">`; }
+    html+=`<li><div class="dot ${e.type}">${typeShort[e.type]}</div><div class="grow"><div class="t">${esc(describe(e))}</div><div class="sub">${fmtTime(e.t)}${e.note?' · '+esc(e.note):''}</div></div><button class="small ghost" data-act="del-log" data-id="${e.id}" aria-label="Delete entry">Delete</button></li>`;
+  });
+  html+='</ul></div>';
+  return html;
+}
+
+function suggestAlone(){
+  const hist=S.alone.slice().sort((a,b)=>a.t-b.t);
+  const capMin=120;
+  if(!hist.length)return {min:5,why:'Start short. 5 minutes, with a stuffed toy, while you stay in another room.'};
+  const l=hist[hist.length-1];
+  const lm=Math.max(1,Math.round(l.dur/60));
+  let n,why;
+  if(l.result==='calm'){ n=Math.min(capMin,Math.max(lm+5,Math.round(lm*1.4/5)*5)); why='Last session went calmly, so step up a bit.'; }
+  else if(l.result==='whined'){ n=lm; why='He fussed some. Repeat the same length until it is calm.'; }
+  else { n=Math.max(2,Math.round(lm*.5)); why='He was distressed. Go back to an easier length and add more food or a chew.'; }
+  return {min:n,why};
+}
+function viewAlone(){
+  const run=S.timerStart!=null;
+  const sg=suggestAlone();
+  const recent=S.alone.slice().sort((a,b)=>b.t-a.t).slice(0,8);
+  let html=`
+  <div class="card">
+    <h2>Alone time practice</h2>
+    ${pending&&pending.kind==='alone'?`
+      <div class="timer">${fmtSec(pending.sec)}</div>
+      <div class="sub" style="text-align:center;margin-bottom:10px">How did he do?</div>
+      <div class="grid3">
+        <button class="good" data-act="alone-res" data-r="calm">Calm</button>
+        <button class="warn" data-act="alone-res" data-r="whined">Fussed</button>
+        <button class="bad" data-act="alone-res" data-r="distress">Upset</button>
+      </div>
+      <button class="ghost" style="width:100%;margin-top:8px" data-act="alone-discard">Discard</button>
+    `:`
+      <div class="timer" id="timerDisp">${run?fmtSec((now()-S.timerStart)/1000):'0:00'}</div>
+      <div class="sub" style="text-align:center">${run?'Running. Stay out of sight and come back before he gets upset.':'Suggested next session: <b>'+sg.min+' min</b>'}</div>
+      ${run?'':`<div class="sub" style="text-align:center;margin-top:4px">${esc(sg.why)}</div>`}
+      <button class="primary" style="width:100%;margin-top:12px" data-act="${run?'alone-stop':'alone-start'}">${run?'Stop and rate':'Start session'}</button>
+    `}
+  </div>
+  <div class="card">
+    <h2>How to run a session</h2>
+    <ol style="margin:0;padding-left:20px" class="sub">
+      <li>Take him out for a potty trip and play first.</li>
+      <li>Give a stuffed toy or lick mat, close the pen or gate, and leave without a fuss.</li>
+      <li>Return before he gets upset. Keep hellos and goodbyes calm.</li>
+      <li>Do 2 to 4 sessions a day. Never stretch past about 2 hours until he is settled and eating well.</li>
+    </ol>
+  </div>
+  <div class="card"><h2>Recent sessions</h2>`;
+  if(!recent.length) html+='<div class="empty">No sessions yet.</div>';
+  else { html+='<ul class="list">'+recent.map(a=>`<li><div class="grow"><div class="t">${Math.max(1,Math.round(a.dur/60))} min</div><div class="sub">${esc(dayLabel(a.t))}, ${fmtTime(a.t)}</div></div><span class="pill ${a.result==='calm'?'good':a.result==='whined'?'warn':'bad'}">${a.result==='calm'?'Calm':a.result==='whined'?'Fussed':'Upset'}</span></li>`).join('')+'</ul>'; }
+  html+='</div>';
+  return html;
+}
+const fmtSec=s=>{s=Math.max(0,Math.floor(s));const m=Math.floor(s/60);return m+':'+pad2(s%60);};
+
+function sparkline(){
+  const w=S.weights.slice().sort((a,b)=>a.t-b.t);
+  if(w.length<2)return '';
+  const W=300,H=70,p=8;const ts=w.map(x=>x.t),ls=w.map(x=>x.lbs);
+  const t0=Math.min(...ts),t1=Math.max(...ts),l0=Math.min(...ls)-.3,l1=Math.max(...ls)+.3;
+  const X=t=>p+(t1===t0?0:(t-t0)/(t1-t0))*(W-2*p),Y=l=>H-p-(l-l0)/(l1-l0)*(H-2*p);
+  const pts=w.map(x=>X(x.t).toFixed(1)+','+Y(x.lbs).toFixed(1)).join(' ');
+  return `<svg class="sparkline" viewBox="0 0 ${W} ${H}" role="img" aria-label="Weight trend"><polyline points="${pts}" fill="none" stroke="#c2562b" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>${w.map(x=>`<circle cx="${X(x.t).toFixed(1)}" cy="${Y(x.lbs).toFixed(1)}" r="3.5" fill="#c2562b"/>`).join('')}</svg>`;
+}
+function tel(n){return String(n||'').replace(/[^\d+]/g,'');}
+function viewHealth(){
+  const s=S.settings;
+  const vets=S.vet.slice().sort((a,b)=>(a.done-b.done)||((a.date||'9999')<(b.date||'9999')?-1:1));
+  const wl=S.weights.slice().sort((a,b)=>b.t-a.t);
+  return `
+  <div class="card">
+    <h2>Call for help</h2>
+    <div class="grid2">
+      ${s.vetPhone?`<a class="btn primary" href="tel:${tel(s.vetPhone)}">Call Laurel</a>`:`<button data-act="edit-contacts">Add Laurel's number</button>`}
+      ${s.er?`<a class="btn bad" href="tel:${tel(s.er)}">Call 24 hour vet</a>`:`<button data-act="edit-contacts">Add 24 hour vet</button>`}
+    </div>
+    <div class="sub" style="margin-top:8px">Breeder: ${esc(s.breederName)} <a href="tel:${tel(s.breederPhone)}">${esc(s.breederPhone)}</a></div>
+    <button class="small ghost" data-act="edit-contacts" style="margin-top:4px">Edit contacts</button>
+  </div>
+  <div class="card">
+    <h2>Low blood sugar checklist</h2>
+    <p class="sub" style="margin:0 0 6px">Toy puppies can drop quickly if they skip meals.</p>
+    <ul style="margin:0;padding-left:20px" class="sub">
+      <li>Signs: weak, wobbly, shaky, glassy eyes, very sleepy, hard to wake.</li>
+      <li>Rub Nutrical or a little honey on his gums, keep him warm.</li>
+      <li>Call the vet right away. If he cannot swallow or will not wake, go to the emergency vet.</li>
+      <li>Prevention: 4 small meals a day, never skip, keep him warm.</li>
+    </ul>
+  </div>
+  <div class="card">
+    <h2>Vet calendar</h2>
+    <ul class="list">
+    ${vets.map(v=>{const du=daysUntil(v.date);const pill=v.done?'<span class="pill good">Done</span>':du===null?'<span class="pill plain">Set date</span>':du<0?'<span class="pill bad">'+(-du)+' days past</span>':du===0?'<span class="pill warn">Today</span>':'<span class="pill plain">in '+du+' days</span>';
+      return `<li><div class="grow"><div class="t">${esc(v.title)}</div><div class="sub">${fmtDate(v.date)}</div></div>${pill}<button class="small" data-act="vet-edit" data-id="${v.id}">Edit</button></li>`;}).join('')}
+    </ul>
+    <button class="small" data-act="vet-add" style="margin-top:8px">Add appointment</button>
+  </div>
+  <div class="card">
+    <h2>Weight</h2>
+    ${sparkline()}
+    <ul class="list">${wl.slice(0,5).map(w=>`<li><div class="grow"><div class="t">${w.lbs} lb</div><div class="sub">${new Date(w.t).toLocaleDateString()}${w.note?' · '+esc(w.note):''}</div></div><button class="small ghost" data-act="del-weight" data-id="${w.id}">Delete</button></li>`).join('')}</ul>
+    <form id="wform" class="row" style="margin-top:8px"><input name="lbs" type="number" step="0.1" min="0" placeholder="Weight in lb" aria-label="Weight in pounds" required><button class="primary" type="submit">Add</button></form>
+  </div>
+  <div class="card">
+    <h2>Medications and prevention</h2>
+    ${S.meds.length?'<ul class="list">'+S.meds.map(m=>`<li><div class="grow"><div class="t">${esc(m.name)}</div><div class="sub">${esc(m.note||'')}</div></div><button class="small ghost" data-act="del-med" data-id="${m.id}">Delete</button></li>`).join('')+'</ul>':'<div class="empty">None added. Ask Laurel about flea, tick and heartworm prevention.</div>'}
+    <form id="mform" class="row" style="margin-top:8px"><input name="name" placeholder="Name and dose or date" aria-label="Medication" required><button class="primary" type="submit">Add</button></form>
+  </div>
+  <div class="card">
+    <h2>Questions for Laurel</h2>
+    <ul style="margin:0;padding-left:20px" class="sub">
+      <li>Booster timing around 12/26, and when he can meet other dogs.</li>
+      <li>Rabies timing and prevention plan.</li>
+      <li>Feeding amounts and how long to keep 4 meals a day.</li>
+      <li>Dental care and spay or neuter timing for a toy breed.</li>
+      <li>Confirm the exam deadline in the breeder's 2 year health guarantee.</li>
+    </ul>
+  </div>`;
+}
+
+function viewSetup(){
+  const sh=S.shopping;
+  const grp=(st,label)=>{const items=sh.filter(i=>i.status===st);return items.length?`<div class="dayhead">${label} (${items.length})</div><div class="card" style="padding:4px 14px">${items.map(i=>`<div class="check ${st==='have'?'done':''}"><input type="checkbox" aria-label="${esc(i.text)}" data-act="shop-cycle" data-id="${i.id}" ${st==='have'?'checked':''}><span style="flex:1">${esc(i.text)}</span><button class="small ghost" data-act="del-shop" data-id="${i.id}" aria-label="Remove">Remove</button></div>`).join('')}</div>`:'';};
+  return `
+  <div class="card">
+    <h2>Pickup day checklist</h2>
+    ${S.pickup.map(i=>`<label class="check ${i.done?'done':''}" style="margin:0;font-size:16px;color:inherit;font-weight:400"><input type="checkbox" data-act="tog" data-list="pickup" data-id="${i.id}" ${i.done?'checked':''}><span>${esc(i.text)}</span></label>`).join('')}
+    <div class="sub" style="margin-top:8px">Pickup is Sunday 12/20 at 11:00 in Penrose.</div>
+  </div>
+  <div class="card">
+    <h2>Shopping</h2>
+    <p class="sub" style="margin:0">Tick an item when it arrives. Ordered items move to Have, and Still needed items move to Ordered first.</p>
+    <form id="sform" class="row" style="margin-top:10px"><input name="text" placeholder="Add an item" aria-label="New item" required><button class="primary" type="submit">Add</button></form>
+  </div>
+  ${grp('missing','Still needed')}${grp('ordered','Ordered, not here yet')}${grp('have','Have')}
+  <div class="dayhead">Training skills</div>
+  <div class="card" style="padding:4px 14px">
+    ${S.training.map(i=>`<label class="check ${i.done?'done':''}" style="margin:0;font-size:16px;color:inherit;font-weight:400"><input type="checkbox" data-act="tog" data-list="training" data-id="${i.id}" ${i.done?'checked':''}><span>${esc(i.text)}</span></label>`).join('')}
+    <div class="sub" style="margin:8px 0">Short sessions, 5 minutes, 3 to 4 times a day, with soft treats.</div>
+  </div>
+  <div class="dayhead">Data</div>
+  <div class="card">
+    <div class="grid2"><button data-act="export">Download backup</button><button class="bad" data-act="reset">Reset everything</button></div>
+    <div class="sub" style="margin-top:8px">Everything is saved on this phone only. Use a different browser or clear site data and it is gone, so download a backup now and then.</div>
+  </div>`;
+}
+
+// ---------- modal for edits
+function modal(title,fieldsHtml,onSave){
+  const bg=document.createElement('div');
+  bg.style.cssText='position:fixed;inset:0;background:rgba(43,33,24,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center';
+  bg.innerHTML=`<form class="card" role="dialog" aria-modal="true" aria-label="${esc(title)}" style="width:100%;max-width:620px;margin:0;border-radius:18px 18px 0 0;max-height:88vh;overflow:auto;padding-bottom:calc(14px + env(safe-area-inset-bottom))"><h2>${esc(title)}</h2>${fieldsHtml}<div class="grid2" style="margin-top:14px"><button type="button" data-x>Cancel</button><button class="primary" type="submit">Save</button></div></form>`;
+  document.body.appendChild(bg);
+  const f=bg.querySelector('form');
+  bg.querySelector('[data-x]').onclick=()=>bg.remove();
+  bg.addEventListener('click',e=>{if(e.target===bg)bg.remove();});
+  f.addEventListener('submit',e=>{e.preventDefault();onSave(new FormData(f));bg.remove();save();render();});
+  const first=f.querySelector('input,select');if(first)first.focus();
+}
+const field=(label,name,val,type)=>`<label for="m_${name}">${label}</label><input id="m_${name}" name="${name}" type="${type||'text'}" value="${esc(val)}">`;
+
+// ---------- actions
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-act]'); if(!b||b.tagName==='A')return;
+  const a=b.dataset.act,id=b.dataset.id;
+  switch(a){
+    case 'q-potty-outside':addLog('potty','outside');break;
+    case 'q-potty-pad':addLog('potty','pad');break;
+    case 'q-accident':addLog('accident','');break;
+    case 'q-meal':addLog('meal','');break;
+    case 'q-nutrical':addLog('nutrical','');break;
+    case 'q-sleep':addLog('sleep','start');break;
+    case 'q-wake':addLog('sleep','wake');break;
+    case 'del-log':S.log=S.log.filter(e=>e.id!==id);save();break;
+    case 'alone-start':S.timerStart=now();save();break;
+    case 'alone-stop':pending={kind:'alone',sec:(now()-S.timerStart)/1000};S.timerStart=null;save();break;
+    case 'alone-res':{const r=b.dataset.r;const sec=pending.sec;S.alone.push({id:uid(),t:now()-sec*1000,dur:sec,result:r});S.log.push({id:uid(),type:'alone',sub:'',t:now(),amount:Math.max(1,Math.round(sec/60))+' min, '+r,note:''});pending=null;save();toast('Session saved');break;}
+    case 'alone-discard':pending=null;break;
+    case 'edit-settings':modal('Routine',field('Meal times (24 hour, comma separated)','meals',S.settings.meals.join(', '))+field('Potty reminder goal (minutes)','goal',S.settings.pottyGoalMin,'number'),fd=>{
+      const ms=String(fd.get('meals')).split(',').map(x=>x.trim()).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).map(x=>{const[h,m]=x.split(':');return pad2(h)+':'+m;});
+      if(ms.length)S.settings.meals=ms;const g=parseInt(fd.get('goal'),10);if(g>=20&&g<=300)S.settings.pottyGoalMin=g;});return;
+    case 'edit-contacts':modal('Contacts',field('Laurel Veterinary Clinic phone','vet',S.settings.vetPhone,'tel')+field('24 hour emergency vet phone','er',S.settings.er,'tel')+field('Breeder phone','br',S.settings.breederPhone,'tel'),fd=>{S.settings.vetPhone=String(fd.get('vet')).trim();S.settings.er=String(fd.get('er')).trim();S.settings.breederPhone=String(fd.get('br')).trim();});return;
+    case 'vet-edit':{const v=S.vet.find(x=>x.id===id);modal('Appointment',field('What','title',v.title)+field('Date','date',v.date,'date')+`<label class="check" style="margin-top:10px"><input type="checkbox" name="done" ${v.done?'checked':''}><span>Done</span></label><button type="button" class="bad small" data-del style="margin-top:8px" onclick="this.dataset.go=1;this.form.requestSubmit()">Delete this appointment</button>`,fd=>{if(document.querySelector('[data-del][data-go]')){S.vet=S.vet.filter(x=>x.id!==id);return;}v.title=String(fd.get('title')).trim()||v.title;v.date=String(fd.get('date')||'');v.done=fd.get('done')==='on';});return;}
+    case 'vet-add':modal('Add appointment',field('What','title','')+field('Date','date','','date'),fd=>{const t=String(fd.get('title')).trim();if(t)S.vet.push({id:uid(),title:t,date:String(fd.get('date')||''),done:false});});return;
+    case 'del-weight':S.weights=S.weights.filter(x=>x.id!==id);save();break;
+    case 'del-med':S.meds=S.meds.filter(x=>x.id!==id);save();break;
+    case 'del-shop':S.shopping=S.shopping.filter(x=>x.id!==id);save();break;
+    case 'shop-cycle':{const i=S.shopping.find(x=>x.id===id);i.status=i.status==='missing'?'ordered':i.status==='ordered'?'have':'missing';save();break;}
+    case 'tog':{const i=S[b.dataset.list].find(x=>x.id===id);i.done=!i.done;save();break;}
+    case 'export':{const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});const u=URL.createObjectURL(blob);const l=document.createElement('a');l.href=u;l.download='puppycare-backup-'+dayKey(now())+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);return;}
+    case 'reset':modal('Reset everything?','<p class="sub">This erases the log, alone time history, weights and checklists on this phone. Download a backup first if you want to keep them.</p>',()=>{S=defaults();});return;
+    default:return;
+  }
+  render();
+});
+document.addEventListener('submit',ev=>{
+  const f=ev.target;
+  if(f.id==='logform'){ev.preventDefault();const fd=new FormData(f);const [type,sub]=String(fd.get('type')).split(':');const t=new Date(fd.get('when')).getTime()||now();
+    const e={id:uid(),type,sub,t,amount:String(fd.get('amount')||'').trim(),note:String(fd.get('note')||'').trim()};S.log.push(e);save();render();toast(describe(e)+' added');}
+  else if(f.id==='wform'){ev.preventDefault();const v=parseFloat(new FormData(f).get('lbs'));if(v>0){S.weights.push({id:uid(),t:now(),lbs:Math.round(v*10)/10,note:''});save();render();}}
+  else if(f.id==='mform'){ev.preventDefault();const n=String(new FormData(f).get('name')).trim();if(n){S.meds.push({id:uid(),name:n,note:new Date().toLocaleDateString()});save();render();}}
+  else if(f.id==='sform'){ev.preventDefault();const n=String(new FormData(f).get('text')).trim();if(n){S.shopping.push({id:uid(),text:n,status:'missing'});save();render();}}
+});
+
+// ---------- render
+function render(){
+  const app=document.getElementById('app');
+  const y=window.scrollY;
+  app.innerHTML=({today:viewToday,log:viewLog,alone:viewAlone,health:viewHealth,setup:viewSetup})[tab]();
+  document.getElementById('nav').innerHTML=TABS.map(([k,l])=>`<button data-tab="${k}" ${k===tab?'aria-current="page"':''}>${ICON[k]}<span>${l}</span></button>`).join('');
+  document.getElementById('hname').textContent=S.settings.name;
+  document.getElementById('hage').textContent=ageText();
+  window.scrollTo(0,y);
+}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(!b)return;tab=b.dataset.tab;window.scrollTo(0,0);render();});
+
+// live updates: refresh countdowns without disturbing forms/modals
+setInterval(()=>{
+  if(document.querySelector('[role=dialog]'))return;
+  const ae=document.activeElement;
+  if(tab==='alone'&&S.timerStart!=null){const d=document.getElementById('timerDisp');if(d)d.textContent=fmtSec((now()-S.timerStart)/1000);return;}
+  if(tab==='today'&&!(ae&&/INPUT|SELECT|TEXTAREA/.test(ae.tagName)))render();
+},15000);
+setInterval(()=>{ if(tab==='alone'&&S.timerStart!=null){const d=document.getElementById('timerDisp');if(d)d.textContent=fmtSec((now()-S.timerStart)/1000);} },1000);
+
+render();
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js').catch(()=>{});}
+})();
+</script>
+</body>
+</html>
