@@ -387,7 +387,7 @@ function viewSetup(){
   <div class="card">
     <h2>Pickup day checklist</h2>
     ${S.pickup.map(i=>`<label class="check ${i.done?'done':''}" style="margin:0;font-size:16px;color:inherit;font-weight:400"><input type="checkbox" data-act="tog" data-list="pickup" data-id="${i.id}" ${i.done?'checked':''}><span>${esc(i.text)}</span></label>`).join('')}
-    <div class="sub" style="margin-top:8px">Pickup is Sunday 12/20 at 11:00 in Penrose.</div>
+    <div class="sub" style="margin-top:8px">Pickup is Sunday 12/20 at 11:00.</div>
   </div>
   <div class="card">
     <h2>Shopping</h2>
