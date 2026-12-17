@@ -83,7 +83,7 @@ const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slic
 const DAY=864e5, MIN=6e4;
 
 const defaults=()=>({
-  settings:{name:'Bentley',born:'2026-09-05',meals:['07:00','11:30','15:30','19:00'],pottyGoalMin:90,vetName:'Laurel Veterinary Clinic',vetPhone:'',breederName:'Terri (Penrose Petite Paws)',breederPhone:'719-371-3712',er:''},
+  settings:{name:'Bentley',born:'2026-09-05',meals:['07:00','11:30','15:30','19:00'],pottyGoalMin:90,vetName:'Laurel Veterinary Clinic',vetPhone:'',breederName:'Breeder',breederPhone:'',er:''},
   log:[], alone:[], weights:[{id:uid(),t:new Date('2026-12-01T12:00:00').getTime(),lbs:4,note:'At 12 weeks, per breeder'}],
   vet:[
     {id:uid(),title:'First visit at Laurel Veterinary Clinic',date:'',done:false},
@@ -98,7 +98,7 @@ const defaults=()=>({
   pickup:[
     'Check weather and roads Saturday night',
     'Leave Longmont by about 7:30 am',
-    'Text Terri at 719-371-3712 on arrival (gate is locked)',
+    'Text the breeder on arrival (gate is locked)',
     'Collect: vaccine folder, goodie bag, food, blanket, toys, Nutrical tube',
     'Confirm contract changes and sign',
     'Warm car, carrier secured, a stop for potty and a small meal',
@@ -336,7 +336,7 @@ function viewHealth(){
       ${s.vetPhone?`<a class="btn primary" href="tel:${tel(s.vetPhone)}">Call Laurel</a>`:`<button data-act="edit-contacts">Add Laurel's number</button>`}
       ${s.er?`<a class="btn bad" href="tel:${tel(s.er)}">Call 24 hour vet</a>`:`<button data-act="edit-contacts">Add 24 hour vet</button>`}
     </div>
-    <div class="sub" style="margin-top:8px">Breeder: ${esc(s.breederName)} <a href="tel:${tel(s.breederPhone)}">${esc(s.breederPhone)}</a></div>
+    <div class="sub" style="margin-top:8px">Breeder: ${s.breederPhone?`<a href="tel:${tel(s.breederPhone)}">${esc(s.breederPhone)}</a>`:'add number under Edit contacts'}</div>
     <button class="small ghost" data-act="edit-contacts" style="margin-top:4px">Edit contacts</button>
   </div>
   <div class="card">
